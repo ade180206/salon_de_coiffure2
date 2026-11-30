@@ -6,18 +6,19 @@ use App\Http\Controllers\Manager\DashboardController as ManagerDashboardControll
 use App\Http\Controllers\Hairdresser\DashboardController as HairdresserDashboardController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 
+// Page d'accueil
 Route::get('/', function () {
     return view('welcome');
 });
 
 // Tableau de bord général
-Route::get('/dashboard', function () {
+Route::get('/tableau-de-bord', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Espace Manager
+// Espace du gestionnaire
 Route::middleware(['auth', 'role:manager'])
-    ->prefix('manager')
+    ->prefix('gestionnaire')
     ->group(function () {
         Route::get('/', [ManagerDashboardController::class, 'index'])
             ->name('manager.dashboard');
@@ -38,13 +39,17 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/', [CustomerDashboardController::class, 'index'])
             ->name('customer.dashboard');
     });
-    
 
-// espace  du profil
+// Espace Profil
 Route::middleware('auth')->group(function () {
-    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profil', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profil', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profil', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';
