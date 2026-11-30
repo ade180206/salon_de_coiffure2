@@ -16,7 +16,7 @@ use Illuminate\View\View;
 class RegisteredUserController extends Controller
 {
     /**
-     * Display the registration view.
+     * Afficher le formulaire d'inscription.
      */
     public function create(): View
     {
@@ -24,28 +24,35 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Enregistrer un nouvel utilisateur.
      *
      * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
+        // Vérifier les informations envoyées par le formulaire.
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Créer le compte utilisateur.
+        // Le rôle n'est pas fourni ici : la base de données
+        // attribue automatiquement le rôle "customer".
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
+        // Déclencher l'événement d'inscription.
         event(new Registered($user));
 
+        // Connecter automatiquement le nouvel utilisateur.
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // Rediriger le nouveau client vers son espace personnel.
+        return redirect(route('customer.dashboard', absolute: false));
     }
 }
